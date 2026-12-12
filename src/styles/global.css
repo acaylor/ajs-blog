@@ -261,3 +261,147 @@ pre code {
     word-break: break-all;
   }
 }
+
+/* ── Post charts ──────────────────────────────────────────────────────────
+   Plain HTML bar charts for Markdown posts. Each row is a label, a bar and
+   its value, so every number is readable text (no tooltip-only values).
+   Bars: 14px, square at the baseline, 4px rounded data end.
+   Colors validated with the dataviz palette checks against --bg in each theme:
+   accent marks the subject (the MacBook), gray is context. */
+:root {
+  --chart-accent: #985a00;
+  --chart-muted: #b3ac98;
+  --chart-neutral: #8f8873;
+}
+
+[data-theme='dark'] {
+  --chart-accent: #cc8d00;
+  --chart-muted: #6c6655;
+  --chart-neutral: #8a8370;
+}
+
+.chart-group {
+  display: grid;
+  gap: 1.25rem 2rem;
+  margin: 1.75rem 0;
+}
+
+@media (min-width: 40rem) {
+  .chart-group {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.prose .chart {
+  min-width: 0;
+  margin: 1.75rem 0;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.prose .chart-group .chart {
+  margin: 0;
+}
+
+.prose .chart-title {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--fg);
+  text-align: left;
+  margin: 0 0 0.85rem;
+}
+
+.chart-sub {
+  display: block;
+  color: var(--fg-faint);
+  font-size: 0.78rem;
+}
+
+.prose .chart-rows {
+  display: grid;
+  gap: 0.6rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .chart-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--fg-soft);
+}
+
+.chart-label {
+  text-align: right;
+  line-height: 1.2;
+}
+
+@media (max-width: 30rem) {
+  .prose .chart-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+.chart-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-left: 1px solid var(--rule);
+  min-height: 1.5rem;
+}
+
+.chart-bar {
+  display: block;
+  height: 14px;
+  width: calc((100% - 4.5rem) * var(--f));
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-muted);
+}
+
+.chart-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+
+.chart-row.is-focus .chart-bar {
+  background: var(--chart-accent);
+}
+
+.chart-row.is-focus .chart-label,
+.chart-row.is-focus .chart-value {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.chart--neutral .chart-bar {
+  background: var(--chart-neutral);
+}
+
+.chart-note {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+}
+
+@media print {
+  :root,
+  [data-theme='dark'] {
+    --chart-accent: #985a00;
+    --chart-muted: #b3ac98;
+    --chart-neutral: #8f8873;
+  }
+
+  .chart-bar {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
