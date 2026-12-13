@@ -56,26 +56,24 @@ const step = (n: number) => `${bannerRows * 110 + n * 70}ms`;
     <Module name="recent" count={`${recent.length}/${totalPosts}`} />
   </div>
 
-  {
-    recent.map((post, i) => (
-      <PostCard
-        title={post.data.title}
-        date={post.data.date}
-        updated={post.data.updated}
-        description={post.data.description}
-        tags={post.data.tags}
-        categories={post.data.categories}
-        image={post.data.image}
-        readingTime={getReadingTime(post.body || '')}
-        href={`/posts/${post.id}/`}
-        bootDelay={step(3 + i)}
-      />
-    ))
-  }
+  {recent.map((post, i) => (
+    <PostCard
+      title={post.data.title}
+      date={post.data.date}
+      updated={post.data.updated}
+      description={post.data.description}
+      tags={post.data.tags}
+      categories={post.data.categories}
+      image={post.data.image}
+      readingTime={getReadingTime(post.body || '')}
+      href={`/posts/${post.id}/`}
+      bootDelay={step(3 + i)}
+    />
+  ))}
 
   <p class="log more boot-step" style={`--d: ${step(3 + recent.length)}`}>
-    {recent.length} of {totalPosts} post units listed. Pass <a href="/posts/">--all</a> to see the rest,
-    or follow <a href="/rss.xml">/rss.xml</a>.
+    {recent.length} of {totalPosts} post units listed. Pass <a href="/posts/">--all</a> to see the
+    rest, or follow <a href="/rss.xml">/rss.xml</a>.
   </p>
 
   <Prompt />

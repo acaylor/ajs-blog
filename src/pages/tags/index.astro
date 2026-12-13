@@ -56,7 +56,8 @@ const users = new Set(posts.map((p) => p.data.author ?? 'aj')).size;
   <h1 class="title">tags</h1>
 
   <pre
-    class="top-head">top - {clock} up {uptimeDays} days,  {users} {users === 1 ? 'user' : 'users'},  load average: <span title="posts per month, averaged over the last 1, 5 and 15 months">{
+    class="top-head"
+  >top - {clock} up {uptimeDays} days,  {users} {users === 1 ? 'user' : 'users'},  load average: <span title="posts per month, averaged over the last 1, 5 and 15 months">{
         load.map((l) => l.toFixed(2)).join(', ')
       }</span>
 Tags: {tags.length} total, <span title="used by a post in the last 30 days">{running} running</span>, {
@@ -74,26 +75,22 @@ Refs: {totalTagged} total, {(totalTagged / posts.length).toFixed(1)} per post</p
       </tr>
     </thead>
     <tbody>
-      {
-        tags.map(({ slug, display, count }) => {
-          const pct = (count / totalTagged) * 100;
-          const barPct = (count / maxCount) * 100;
-          return (
-            <tr>
-              <td class="name">
-                <a href={`/tags/${slug}/`}>{display}</a>
-              </td>
-              <td class="bar">
-                <span class="bar-track" aria-hidden="true">
-                  <span class="bar-fill" style={`width: ${barPct.toFixed(1)}%`} />
-                </span>
-              </td>
-              <td class="count">{count}</td>
-              <td class="pct">{pct.toFixed(1)}%</td>
-            </tr>
-          );
-        })
-      }
+      {tags.map(({ slug, display, count }) => {
+        const pct = (count / totalTagged) * 100;
+        const barPct = (count / maxCount) * 100;
+        return <tr>
+          <td class="name">
+            <a href={`/tags/${slug}/`}>{display}</a>
+          </td>
+          <td class="bar">
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style={`width: ${barPct.toFixed(1)}%`} />
+            </span>
+          </td>
+          <td class="count">{count}</td>
+          <td class="pct">{pct.toFixed(1)}%</td>
+        </tr>;
+      })}
     </tbody>
   </table>
 

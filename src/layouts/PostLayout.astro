@@ -83,57 +83,43 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net
     <div class="post-meta">
       <time datetime={isoDate}>{ymd}</time>
       <span>{readingTime}</span>
-      {
-        author && (
-          <>
-            <span>by {author}</span>
-          </>
-        )
-      }
-      {
-        categories.length > 0 && (
-          <>
-            <span>
-              {categories.map((cat, i) => (
-                <>
-                  {i > 0 && ' / '}
-                  <a href={`/categories/${slugify(cat)}/`} class="cat">
-                    {cat}
-                  </a>
-                </>
-              ))}
-            </span>
-          </>
-        )
-      }
-      {
-        updatedYmd && (
-          <>
-            <span>updated {updatedYmd}</span>
-          </>
-        )
-      }
+      {author && (
+        <>
+          <span>by {author}</span>
+        </>
+      )}
+      {categories.length > 0 && (
+        <>
+          <span>
+            {categories.map((cat, i) => (
+              <>
+                {i > 0 && ' / '}
+                <a href={`/categories/${slugify(cat)}/`} class="cat">
+                  {cat}
+                </a>
+              </>
+            ))}
+          </span>
+        </>
+      )}
+      {updatedYmd && (
+        <>
+          <span>updated {updatedYmd}</span>
+        </>
+      )}
     </div>
 
     <h1 class="post-title">{title}</h1>
 
-    {
-      tags.length > 0 && (
-        <div class="post-tags-row">
-          {tags.map((tag) => (
-            <a href={`/tags/${slugify(tag)}/`} class="tag-link" set:text={slugify(tag)} />
-          ))}
-        </div>
-      )
-    }
+    {tags.length > 0 && <div class="post-tags-row">
+      {tags.map((tag) => (
+        <a href={`/tags/${slugify(tag)}/`} class="tag-link" set:text={slugify(tag)} />
+      ))}
+    </div>}
 
-    {
-      image && (
-        <figure class="figure hero">
-          <img src={image} alt="" loading="lazy" />
-        </figure>
-      )
-    }
+    {image && <figure class="figure hero">
+      <img src={image} alt="" loading="lazy" />
+    </figure>}
 
     <div class="prose">
       <slot />
@@ -141,32 +127,24 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net
 
     <ShareButtons title={title} url={pageUrl} />
 
-    {
-      (prev || next) && (
-        <nav class="navnext" aria-label="Adjacent posts">
-          {prev ? (
-            <a href={prev.href}>
-              <span class="dir" aria-hidden="true">
-                &larr; prev
-              </span>
-              {prev.title}
-            </a>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <a href={next.href} class="next">
-              <span class="dir" aria-hidden="true">
-                next &rarr;
-              </span>
-              {next.title}
-            </a>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )
-    }
+    {(prev || next) && <nav class="navnext" aria-label="Adjacent posts">
+      {prev ? (
+        <a href={prev.href}>
+          <span class="dir" aria-hidden="true"> &larr; prev </span>
+          {prev.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a href={next.href} class="next">
+          <span class="dir" aria-hidden="true"> next &rarr; </span>
+          {next.title}
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>}
 
     <Prompt />
   </article>

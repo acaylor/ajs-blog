@@ -64,18 +64,14 @@ for (const line of [...lines, ...(status ? [{ tag: 'ok' as Tag, ...status }] : [
 ---
 
 <div class="banner">
-  {
-    rows.map((row, i) => (
-      <div class="row" style={`--i: ${i}`}>
-        <span class="ts" aria-hidden="true">
-          {row.ts}
-        </span>
-        <span>
-          {row.tag && <span class={`tag-${row.tag}`}>{row.label}</span>}
-          {row.tag && ' '}
-          <Fragment set:html={row.html} />
-        </span>
-      </div>
-    ))
-  }
+  {rows.map((row, i) => <div class="row" style={`--i: ${i}`}>
+    <span class="ts" aria-hidden="true">
+      {row.ts}
+    </span>
+    <span>
+      {row.tag && <span class={`tag-${row.tag}`}>{row.label}</span>}
+      {row.tag && ' '}
+      <Fragment set:html={row.html} />
+    </span>
+  </div>)}
 </div>

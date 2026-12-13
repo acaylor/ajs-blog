@@ -76,9 +76,9 @@ const hardware: HardwareRow[] = [
 
   <Module name="contact" id="contact" />
   <p class="log read">
-    <span class="tag-warn">[WARN]</span> comments are disabled. The previous platform added ads and there
-    was no engagement. write directly if you have something to say. I appreciate folks who have reached
-    out over the years.
+    <span class="tag-warn">[WARN]</span> comments are disabled. The previous platform added ads and
+    there was no engagement. write directly if you have something to say. I appreciate folks who
+    have reached out over the years.
   </p>
   <dl class="channels">
     <div class="channel">
@@ -131,52 +131,40 @@ const hardware: HardwareRow[] = [
       </tr>
     </thead>
     <tbody>
-      {
-        hardware.map((row) => (
-          <tr>
-            <td>{row.node}</td>
-            <td>{row.device}</td>
-            <td>
-              <span class="tag-ok">ok</span>
-            </td>
-          </tr>
-        ))
-      }
+      {hardware.map((row) => <tr>
+        <td>{row.node}</td>
+        <td>{row.device}</td>
+        <td>
+          <span class="tag-ok">ok</span>
+        </td>
+      </tr>)}
     </tbody>
   </table>
   <p class="log">
-    <span class="tag-note">[NOTE]</span> power draw offset by solar &middot; wireguard for remote &middot;
-    password manager for secrets
+    <span class="tag-note">[NOTE]</span> power draw offset by solar &middot; wireguard for remote
+    &middot; password manager for secrets
   </p>
 
   <Module name="projects" count={`${projects.length} units`} />
-  {
-    projects.map((project) => {
-      const isExternal = project.url.startsWith('http');
-      return (
-        <div class="unit">
-          <div class="head">
-            <span class="name">
-              <a
-                href={project.url}
-                {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {project.title}
-              </a>
-            </span>
-          </div>
-          <div class="desc">{project.description}</div>
-          {project.tags.length > 0 && (
-            <div class="tags">
-              {project.tags.map((tag) => (
-                <span class="tag-link">{tag}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      );
-    })
-  }
+  {projects.map((project) => {
+    const isExternal = project.url.startsWith('http');
+    return <div class="unit">
+      <div class="head">
+        <span class="name">
+          <a
+            href={project.url}
+            {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {project.title}
+          </a>
+        </span>
+      </div>
+      <div class="desc">{project.description}</div>
+      {project.tags.length > 0 && <div class="tags">
+        {project.tags.map((tag) => <span class="tag-link">{tag}</span>)}
+      </div>}
+    </div>;
+  })}
 
   <Prompt />
 </BaseLayout>

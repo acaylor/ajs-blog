@@ -39,44 +39,30 @@ const hasPrev = currentPage > 1;
 const hasNext = currentPage < lastPage;
 ---
 
-{
-  lastPage > 1 && (
-    <nav class="pager" aria-label="Pagination">
-      {hasPrev ? (
-        <a href={pageHref(currentPage - 1)} rel="prev" aria-label="Previous page">
-          &larr;
-        </a>
-      ) : (
-        <span class="num disabled" aria-hidden="true">
-          &larr;
-        </span>
-      )}
+{lastPage > 1 && <nav class="pager" aria-label="Pagination">
+  {hasPrev ? (
+    <a href={pageHref(currentPage - 1)} rel="prev" aria-label="Previous page"> &larr; </a>
+  ) : (
+    <span class="num disabled" aria-hidden="true"> &larr; </span>
+  )}
 
-      {cells.map((cell) =>
-        cell.kind === 'dots' ? (
-          <span class="dots hide-on-mobile" aria-hidden="true">
-            &hellip;
-          </span>
-        ) : cell.current ? (
-          <span class="num current" aria-current="page">
-            {cell.n}
-          </span>
-        ) : (
-          <a href={pageHref(cell.n)} class={cell.hideOnMobile ? 'hide-on-mobile' : undefined}>
-            {cell.n}
-          </a>
-        ),
-      )}
+  {cells.map((cell) =>
+    cell.kind === 'dots' ? (
+      <span class="dots hide-on-mobile" aria-hidden="true"> &hellip; </span>
+    ) : cell.current ? (
+      <span class="num current" aria-current="page">
+        {cell.n}
+      </span>
+    ) : (
+      <a href={pageHref(cell.n)} class={cell.hideOnMobile ? 'hide-on-mobile' : undefined}>
+        {cell.n}
+      </a>
+    ),
+  )}
 
-      {hasNext ? (
-        <a href={pageHref(currentPage + 1)} rel="next" aria-label="Next page">
-          &rarr;
-        </a>
-      ) : (
-        <span class="num disabled" aria-hidden="true">
-          &rarr;
-        </span>
-      )}
-    </nav>
-  )
-}
+  {hasNext ? (
+    <a href={pageHref(currentPage + 1)} rel="next" aria-label="Next page"> &rarr; </a>
+  ) : (
+    <span class="num disabled" aria-hidden="true"> &rarr; </span>
+  )}
+</nav>}

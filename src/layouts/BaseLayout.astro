@@ -65,11 +65,9 @@ const canonical = noindex ? null : new URL(path, Astro.site).href;
     <link rel="alternate" type="application/rss+xml" title="AJ's Blog" href="/rss.xml" />
     <link rel="preload" as="font" type="font/woff2" href={dmMono400} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={dmMono500} crossorigin />
-    {
-      preloadReading && (
-        <link rel="preload" as="font" type="font/woff2" href={literata} crossorigin />
-      )
-    }
+    {preloadReading && (
+      <link rel="preload" as="font" type="font/woff2" href={literata} crossorigin />
+    )}
     <title>{title} | AJ's Blog</title>
     <script is:inline>
       (function () {
@@ -108,26 +106,20 @@ const canonical = noindex ? null : new URL(path, Astro.site).href;
       <div class="inner">
         <a href="/" class="session" aria-label="aj's blog home">[aj@blog]</a>
         <nav class="windows" aria-label="Primary">
-          {
-            windows.map((w, i) => (
-              <a
-                href={w.href}
-                aria-current={w.current ? 'page' : undefined}
-                aria-label={w.name}
-                set:html={`<span class="idx">${i}:</span>${w.name}${w.current ? '*' : ''}`}
-              />
-            ))
-          }
+          {windows.map((w, i) => (
+            <a
+              href={w.href}
+              aria-current={w.current ? 'page' : undefined}
+              aria-label={w.name}
+              set:html={`<span class="idx">${i}:</span>${w.name}${w.current ? '*' : ''}`}
+            />
+          ))}
         </nav>
         <span class="right">
-          {
-            isPost && (
-              <span class="progress" aria-hidden="true">
-                <span class="cells" />
-                <span class="pct" />
-              </span>
-            )
-          }
+          {isPost && <span class="progress" aria-hidden="true">
+            <span class="cells" />
+            <span class="pct" />
+          </span>}
           <span class="status-right" title="Build time (UTC)">"{siteHost}" {buildClock}</span>
           <ThemeToggle />
         </span>

@@ -27,10 +27,8 @@ const maxCount = categories[0]?.count ?? 1;
 
   <h1 class="title">categories</h1>
 
-  {
-    /* df -h: size = posts in the category; use% = share of all posts carrying it
-      (a post can sit in two categories, so the column doesn't sum to 100). */
-  }
+  {/* df -h: size = posts in the category; use% = share of all posts carrying it
+      (a post can sit in two categories, so the column doesn't sum to 100). */}
   <table class="stat df" aria-label="Categories by post count">
     <thead>
       <tr>
@@ -42,27 +40,23 @@ const maxCount = categories[0]?.count ?? 1;
       </tr>
     </thead>
     <tbody>
-      {
-        categories.map(({ slug, name, count }) => {
-          const use = (count / posts.length) * 100;
-          const barPct = (count / maxCount) * 100;
-          return (
-            <tr>
-              <td class="fs name">
-                <a href={`/categories/${slug}/`}>{name}</a>
-              </td>
-              <td class="count num">{count}</td>
-              <td class="bar">
-                <span class="bar-track" aria-hidden="true">
-                  <span class="bar-fill" style={`width: ${barPct.toFixed(1)}%`} />
-                </span>
-              </td>
-              <td class="pct">{Math.round(use)}%</td>
-              <td class="mnt">/categories/{slug}/</td>
-            </tr>
-          );
-        })
-      }
+      {categories.map(({ slug, name, count }) => {
+        const use = (count / posts.length) * 100;
+        const barPct = (count / maxCount) * 100;
+        return <tr>
+          <td class="fs name">
+            <a href={`/categories/${slug}/`}>{name}</a>
+          </td>
+          <td class="count num">{count}</td>
+          <td class="bar">
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style={`width: ${barPct.toFixed(1)}%`} />
+            </span>
+          </td>
+          <td class="pct">{Math.round(use)}%</td>
+          <td class="mnt">/categories/{slug}/</td>
+        </tr>;
+      })}
     </tbody>
   </table>
 
