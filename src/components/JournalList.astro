@@ -27,22 +27,18 @@ const plural = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
   -- Journal begins at {journal.first}, ends at {journal.last}. {plural(journal.total)}. --
 </p>
 <div class="journal">
-  {
-    rows.map(({ post, reboot }) => (
-      <>
-        {reboot && (
-          <p class="journal-marker">
-            -- Reboot: {reboot} ({plural(journal.years[reboot])}) --
-          </p>
-        )}
-        <PostEntry
-          title={post.data.title}
-          date={post.data.date}
-          href={`/posts/${post.id}/`}
-          readingTime={getReadingTime(post.body || '')}
-          tags={post.data.tags}
-        />
-      </>
-    ))
-  }
+  {rows.map(({ post, reboot }) => (
+    <>
+      {reboot && <p class="journal-marker">
+        -- Reboot: {reboot} ({plural(journal.years[reboot])}) --
+      </p>}
+      <PostEntry
+        title={post.data.title}
+        date={post.data.date}
+        href={`/posts/${post.id}/`}
+        readingTime={getReadingTime(post.body || '')}
+        tags={post.data.tags}
+      />
+    </>
+  ))}
 </div>

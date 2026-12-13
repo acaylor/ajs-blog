@@ -53,36 +53,28 @@ const state = postState(date, updated);
       <span class:list={['state', `state-${state.kind}`]}>{state.label}</span> since{' '}
       <time datetime={isoDate}>{ymd}</time>; {readingTime} read
     </span>
-    {
-      cgroups.length > 0 && (
-        <>
-          <span class="k">CGroup:</span>
-          <span class="meta">
-            {cgroups.map((c) => (
-              <a href={`/categories/${c.slug}/`} set:text={`/${c.slug}`} />
-            ))}
-          </span>
-        </>
-      )
-    }
-    {
-      tags.length > 0 && (
-        <>
-          <span class="k">Tags:</span>
-          <div class="tags">
-            {tags.slice(0, 4).map((tag) => (
-              <a href={`/tags/${slugify(tag)}/`} class="tag-link" set:text={slugify(tag)} />
-            ))}
-          </div>
-        </>
-      )
-    }
+    {cgroups.length > 0 && (
+      <>
+        <span class="k">CGroup:</span>
+        <span class="meta">
+          {cgroups.map((c) => (
+            <a href={`/categories/${c.slug}/`} set:text={`/${c.slug}`} />
+          ))}
+        </span>
+      </>
+    )}
+    {tags.length > 0 && (
+      <>
+        <span class="k">Tags:</span>
+        <div class="tags">
+          {tags.slice(0, 4).map((tag) => (
+            <a href={`/tags/${slugify(tag)}/`} class="tag-link" set:text={slugify(tag)} />
+          ))}
+        </div>
+      </>
+    )}
   </div>
-  {
-    image && (
-      <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
-        <img src={image} alt="" loading="lazy" width="88" height="88" />
-      </a>
-    )
-  }
+  {image && <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
+    <img src={image} alt="" loading="lazy" width="88" height="88" />
+  </a>}
 </div>

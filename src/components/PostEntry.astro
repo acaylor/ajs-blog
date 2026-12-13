@@ -18,13 +18,9 @@ const ymd = isoDate.slice(0, 10);
   <time class="date" datetime={isoDate}>{ymd}</time>
   <span class="title"><a href={href}>{title}</a></span>
   <span class="read">{readingTime}</span>
-  {
-    tags.length > 0 && (
-      <div class="tags">
-        {tags.slice(0, 4).map((tag) => (
-          <a href={`/tags/${slugify(tag)}/`} class="tag-link" set:text={slugify(tag)} />
-        ))}
-      </div>
-    )
-  }
+  {tags.length > 0 && <div class="tags">
+    {tags.slice(0, 4).map((tag) => (
+      <a href={`/tags/${slugify(tag)}/`} class="tag-link" set:text={slugify(tag)} />
+    ))}
+  </div>}
 </div>
