@@ -7,16 +7,19 @@ interface Props {
   href: string;
   readingTime: string;
   tags?: string[];
+  draft?: boolean;
 }
 
-const { title, date, href, readingTime, tags = [] } = Astro.props;
+const { title, date, href, readingTime, tags = [], draft = false } = Astro.props;
 const isoDate = date.toISOString();
 const ymd = isoDate.slice(0, 10);
 ---
 
 <div class="entry">
   <time class="date" datetime={isoDate}>{ymd}</time>
-  <span class="title"><a href={href}>{title}</a></span>
+  <span class="title"
+    ><a href={href}>{title}</a>{draft && <span class="draft-flag"> [draft]</span>}</span
+  >
   <span class="read">{readingTime}</span>
   {tags.length > 0 && <div class="tags">
     {tags.slice(0, 4).map((tag) => (

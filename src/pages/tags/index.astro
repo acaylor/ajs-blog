@@ -2,12 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Banner from '../../components/Banner.astro';
 import Prompt from '../../components/Prompt.astro';
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../../utils/posts';
 import { groupBySlug } from '../../utils/taxonomy';
 import { getBlogStats } from '../../utils/blog-stats';
 import { buildClock } from '../../utils/build-info';
 
-const posts = await getCollection('blog', ({ data }) => !data.draft);
+const posts = await getVisiblePosts();
 
 // Case-duplicate tags collapse into a single row because they now share one slug
 // (Decision 4 in REFACTOR.md). `macOS` and `macos` are one route, so the count shown

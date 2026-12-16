@@ -22,7 +22,7 @@ pnpm install
 pnpm run dev
 ```
 
-The site will be available at `http://localhost:4321` and by IP on port 4321 from other devices on the network.
+The site will be available at `http://localhost:4321` and by IP on port 4321 from other devices on the network. Posts marked `draft: true` are visible in `pnpm run dev` (flagged as drafts) and excluded from `pnpm run build`, `pnpm run preview`, and `/rss.xml`.
 
 ## Build
 

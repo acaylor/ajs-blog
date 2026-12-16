@@ -38,6 +38,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
         href={`/posts/${post.id}/`}
         readingTime={getReadingTime(post.body || '')}
         tags={post.data.tags}
+        draft={post.data.draft}
       />
     </>
   ))}

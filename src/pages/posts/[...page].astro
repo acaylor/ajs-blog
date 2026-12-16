@@ -6,11 +6,11 @@ import Module from '../../components/Module.astro';
 import JournalList from '../../components/JournalList.astro';
 import Pagination from '../../components/Pagination.astro';
 import Prompt from '../../components/Prompt.astro';
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../../utils/posts';
 import { journalSummary } from '../../utils/journal';
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  const posts = (await getVisiblePosts()).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
   return paginate(posts, { pageSize: 12, props: { journal: journalSummary(posts) } });

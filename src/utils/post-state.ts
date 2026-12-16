@@ -5,13 +5,21 @@ const DAY = 86_400_000;
 const RECENT_DAYS = 30;
 
 export interface PostState {
-  kind: 'running' | 'reloaded' | 'idle';
+  kind: 'running' | 'reloaded' | 'idle' | 'draft';
   marker: '●' | '○';
   label: string;
   title: string;
 }
 
-export function postState(date: Date, updated?: Date, now = Date.now()): PostState {
+export function postState(date: Date, updated?: Date, draft = false, now = Date.now()): PostState {
+  if (draft) {
+    return {
+      kind: 'draft',
+      marker: '○',
+      label: 'inactive (draft)',
+      title: 'draft — excluded from production builds',
+    };
+  }
   if (updated && now - updated.valueOf() < RECENT_DAYS * DAY) {
     const ymd = updated.toISOString().slice(0, 10);
     return {

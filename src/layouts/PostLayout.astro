@@ -24,6 +24,7 @@ interface Props {
   image?: string;
   headings: { depth: number; slug: string; text: string }[];
   updated?: Date;
+  draft?: boolean;
   postId: string;
   prev?: AdjacentPost;
   next?: AdjacentPost;
@@ -41,6 +42,7 @@ const {
   image,
   headings,
   updated,
+  draft = false,
   postId,
   prev,
   next,
@@ -61,6 +63,7 @@ const STALE_YEARS = 2;
 const lastTouched = updated ?? date;
 const isStale = Date.now() - lastTouched.valueOf() > STALE_YEARS * 365.25 * 86_400_000;
 const bannerLines = [
+  ...(draft ? [{ tag: 'warn' as const, text: 'draft — excluded from production builds' }] : []),
   { tag: 'ok' as const, text: [wordsText, readingTime, ymd].filter(Boolean).join(' · ') },
   ...(updatedYmd ? [{ tag: 'note' as const, text: `updated ${updatedYmd}` }] : []),
   ...(isStale

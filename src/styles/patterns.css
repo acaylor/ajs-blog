@@ -480,7 +480,7 @@ table.proc a:hover {
 .unit-body > .tags {
   margin-top: 0;
 }
-/* state markers: green = new, amber = recently updated, grey = older */
+/* state markers: green = new, amber = recently updated, grey = older, warn = draft (dev only) */
 .state-running {
   color: var(--ok);
 }
@@ -489,6 +489,9 @@ table.proc a:hover {
 }
 .state-idle {
   color: var(--fg-faint);
+}
+.state-draft {
+  color: var(--warn);
 }
 .unit-body .state {
   font-weight: 500;
@@ -623,6 +626,11 @@ table.stat tbody tr:is(:hover, :focus-within) td:first-child {
 }
 .entry .title a:hover {
   color: var(--amber);
+}
+.entry .draft-flag {
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 500;
 }
 .entry .read {
   color: var(--fg-faint);

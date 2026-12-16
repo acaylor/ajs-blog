@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from './posts';
 
 interface BlogStats {
   postCount: number;
@@ -9,8 +9,8 @@ interface BlogStats {
 let cached: BlogStats | null = null;
 
 export async function getBlogStats(): Promise<BlogStats> {
-  if (cached) return cached;
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  if (!import.meta.env.DEV && cached) return cached;
+  const posts = await getVisiblePosts();
   const first = posts.reduce((min, p) => Math.min(min, p.data.date.valueOf()), Date.now());
   cached = {
     postCount: posts.length,
