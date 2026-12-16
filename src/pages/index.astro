@@ -4,16 +4,17 @@ import Banner from '../components/Banner.astro';
 import Module from '../components/Module.astro';
 import PostCard from '../components/PostCard.astro';
 import Prompt from '../components/Prompt.astro';
-import { getCollection } from 'astro:content';
+import { getVisiblePosts, showDrafts } from '../utils/posts';
 import { getReadingTime } from '../utils/reading-time';
 import { groupBySlug } from '../utils/taxonomy';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+const posts = (await getVisiblePosts()).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
 const recent = posts.slice(0, 6);
 const totalPosts = posts.length;
+const draftCount = showDrafts ? posts.filter((p) => p.data.draft).length : 0;
 
 // Every boot line reports a real figure computed from the collection.
 const totalWords = posts.reduce((sum, p) => sum + (p.body ?? '').trim().split(/\s+/).length, 0);
@@ -31,6 +32,14 @@ const bootLines = [
   {
     text: `last write: ${new Date(writtenAt(latest)).toISOString().slice(0, 10)} /posts/${latest.id}.md`,
   },
+  ...(draftCount > 0
+    ? [
+        {
+          tag: 'warn' as const,
+          text: `${draftCount} draft ${draftCount === 1 ? 'entry' : 'entries'} visible in dev mode`,
+        },
+      ]
+    : []),
 ];
 
 // Boot reveal timing: the banner streams its rows at 110ms each (see patterns.css),
@@ -67,6 +76,7 @@ const step = (n: number) => `${bannerRows * 110 + n * 70}ms`;
       image={post.data.image}
       readingTime={getReadingTime(post.body || '')}
       href={`/posts/${post.id}/`}
+      draft={post.data.draft}
       bootDelay={step(3 + i)}
     />
   ))}

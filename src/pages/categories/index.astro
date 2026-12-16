@@ -2,10 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Banner from '../../components/Banner.astro';
 import Prompt from '../../components/Prompt.astro';
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../../utils/posts';
 import { groupBySlug } from '../../utils/taxonomy';
 
-const posts = await getCollection('blog', ({ data }) => !data.draft);
+const posts = await getVisiblePosts();
 
 const categories = groupBySlug(posts, 'categories').map((group) => ({
   slug: group.slug,

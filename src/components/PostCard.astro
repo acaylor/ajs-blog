@@ -12,6 +12,7 @@ interface Props {
   href: string;
   image?: string;
   categories?: string[];
+  draft?: boolean;
   /** Delay for the home boot reveal, e.g. "900ms". */
   bootDelay?: string;
 }
@@ -26,6 +27,7 @@ const {
   href,
   image,
   categories = [],
+  draft = false,
   bootDelay,
 } = Astro.props;
 
@@ -33,7 +35,7 @@ const isoDate = date.toISOString();
 const ymd = isoDate.slice(0, 10);
 // categories shown as systemd control groups, e.g. /software-development
 const cgroups = categories.slice(0, 2).map((c) => ({ slug: slugify(c) }));
-const state = postState(date, updated);
+const state = postState(date, updated, draft);
 ---
 
 {/* Laid out like `systemctl status`: marker + unit, then labelled fields. */}

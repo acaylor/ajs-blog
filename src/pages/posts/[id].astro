@@ -1,10 +1,11 @@
 ---
 import PostLayout from '../../layouts/PostLayout.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getVisiblePosts } from '../../utils/posts';
 import { getReadingTime } from '../../utils/reading-time';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  const posts = (await getVisiblePosts()).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
 
@@ -43,6 +44,7 @@ const wordCount = body.trim().split(/\s+/).filter(Boolean).length;
   image={post.data.image}
   headings={headings}
   updated={post.data.updated}
+  draft={post.data.draft}
   postId={post.id}
   prev={prev}
   next={next}
