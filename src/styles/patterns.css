@@ -947,6 +947,12 @@ h1.post-title {
 .prose h4 {
   max-width: 38em;
 }
+/* Markdown wraps standalone images in <p>; let them use the full article column
+   like code blocks and tables. */
+.prose p:has(> img:only-child),
+.prose p:has(> a:only-child > img:only-child) {
+  max-width: none;
+}
 .prose p {
   margin-bottom: 1.1em;
   text-wrap: pretty;
