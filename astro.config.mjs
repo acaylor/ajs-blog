@@ -3,6 +3,39 @@ import sitemap from '@astrojs/sitemap';
 
 const site = process.env.SITE_URL ?? process.env.URL ?? 'https://blog.ayjc.net';
 
+// Wraps each highlighted <pre> in <div class="code-block"> with a copy button
+// at build time; CopyCode.astro styles it and handles the click. The wrapper is
+// the positioning context so the button stays pinned while the <pre> scrolls
+// horizontally. Every code block in a post goes through Shiki, so this covers
+// all of them (only fences in Astro's excluded languages, e.g. `math`, skip it).
+const codeBlockWrapper = {
+  name: 'code-block-wrapper',
+  root(root) {
+    root.children = root.children.map((node) =>
+      node.type === 'element' && node.tagName === 'pre'
+        ? {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['code-block'] },
+            children: [
+              node,
+              {
+                type: 'element',
+                tagName: 'button',
+                properties: {
+                  type: 'button',
+                  className: ['copy-btn'],
+                  ariaLabel: 'Copy code to clipboard',
+                },
+                children: [{ type: 'text', value: 'copy' }],
+              },
+            ],
+          }
+        : node,
+    );
+  },
+};
+
 export default defineConfig({
   site,
   compressHTML: true,
@@ -22,6 +55,7 @@ export default defineConfig({
         light: 'solarized-light',
         dark: 'monokai',
       },
+      transformers: [codeBlockWrapper],
     },
   },
 });

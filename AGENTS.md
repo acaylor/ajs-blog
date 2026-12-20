@@ -53,7 +53,7 @@ All seven commands must exit clean. The lychee baseline (`lychee.toml` `exclude`
 src/
   content/blog/        # markdown posts; `draft: true` excludes from build
   components/          # see "Design system" below
-  layouts/             # BaseLayout (chrome), PostLayout (post grid + TOC)
+  layouts/             # BaseLayout (chrome), PostLayout (post grid + TOC), JournalLayout (paginated lists)
   pages/               # routes
   styles/
     global.css         # dmesg tokens, font import, base elements, print
@@ -85,9 +85,11 @@ The site uses a "Linux boot log" visual direction. Tokens live in `src/styles/gl
 - `Prompt.astro` — trailing prompt at the bottom of every page. Types out a rotating list of fake commands (`tail -f /var/log/blog.log`, `journalctl -u aj-blog.service`, …). The message list is a JS array at the top of the component — edit there. Respects `prefers-reduced-motion`.
 - `PostCard.astro` — `systemctl status`-style `.unit` block, used on home: `●` state marker (green new <30d, amber updated <30d, grey `○` older), `Active:`, `CGroup:` (categories), `Tags:`.
 - `JournalList.astro` — journalctl list for `/posts` and tag/category pages: `-- Journal begins … --` header and `-- Reboot: YYYY (n entries) --` year separators. Needs a `journal` summary from `journalSummary()` in `getStaticPaths` props.
+- `JournalLayout.astro` (in `layouts/`) — the whole paginated journal page shared by `/posts`, `/tags/<tag>` and `/categories/<category>`: banner, heading, module divider, `JournalList`, pager, prompt. Each route keeps its own `getStaticPaths` and passes the title, banner command, heading and optional back link.
 - `PostEntry.astro` — compact `.entry` row, used on `/posts` and all paginated list pages.
 - `Pagination.astro` — numeric bordered-pill pager. Requires a `basePath` prop.
-- `ShareButtons.astro`, `TableOfContents.astro`, `ThemeToggle.astro`, `CopyCode.astro` — see source.
+- `CopyCode.astro` — styles and the click handler for code-block copy buttons. The `<div class="code-block">` wrapper and its `<button class="copy-btn">` are added at build time by the `codeBlockWrapper` Shiki transformer in `astro.config.mjs`, so only fenced code that Shiki highlights gets one.
+- `ShareButtons.astro`, `TableOfContents.astro`, `ThemeToggle.astro` — see source.
 
 ### Mockups
 

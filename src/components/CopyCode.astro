@@ -1,45 +1,27 @@
 ---
-// Wraps every <pre> in a <div class="code-block"> and attaches a small
-// bordered "copy" chip to the wrapper. The wrapper carries the relative
-// positioning context so the button stays pinned to the visible corner
-// while content inside the <pre> scrolls horizontally.
+// Styles and click handling for the copy button on code blocks. The markup
+// (<div class="code-block"><pre>…</pre><button class="copy-btn">) is generated
+// at build time by the Shiki transformer in astro.config.mjs. The wrapper
+// carries the relative positioning context so the button stays pinned to the
+// visible corner while content inside the <pre> scrolls horizontally.
 ---
 
 <script>
-  function initCopyButtons(): void {
-    document.querySelectorAll<HTMLPreElement>('pre:not([data-copy-attached])').forEach((pre) => {
-      pre.setAttribute('data-copy-attached', '');
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-block';
-      pre.parentNode?.insertBefore(wrapper, pre);
-      wrapper.appendChild(pre);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'copy-btn';
-      btn.textContent = 'copy';
-      btn.setAttribute('aria-label', 'Copy code to clipboard');
-      wrapper.appendChild(btn);
-
-      btn.addEventListener('click', async () => {
-        const code = pre.querySelector('code');
-        if (!code) return;
-        try {
-          await navigator.clipboard.writeText(code.textContent ?? '');
-          btn.textContent = 'copied';
-          setTimeout(() => {
-            btn.textContent = 'copy';
-          }, 1500);
-        } catch {
-          /* clipboard refused — leave the label alone */
-        }
-      });
-    });
-  }
-
-  initCopyButtons();
-  document.addEventListener('astro:after-swap', initCopyButtons);
+  document.addEventListener('click', async (event) => {
+    const btn =
+      event.target instanceof Element ? event.target.closest<HTMLElement>('.copy-btn') : null;
+    const code = btn?.closest('.code-block')?.querySelector('pre code');
+    if (!btn || !code) return;
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? '');
+      btn.textContent = 'copied';
+      setTimeout(() => {
+        btn.textContent = 'copy';
+      }, 1500);
+    } catch {
+      /* clipboard refused — leave the label alone */
+    }
+  });
 </script>
 
 <style is:global>
