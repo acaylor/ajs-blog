@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, extname, join } from 'node:path';
 
@@ -153,12 +153,19 @@ export async function getOptimizedImage(
   }
 
   const quality = options.quality ?? 80;
-  const hash = createHash('sha256')
-    .update(`${src}:${options.width}x${options.height}:${options.fit}:${quality}`)
-    .digest('hex')
-    .slice(0, 10);
+  let contentHash: string;
+  try {
+    const bytes = await readFile(inputPath);
+    contentHash = createHash('sha256')
+      .update(bytes)
+      .update(`:${options.width}x${options.height}:${options.fit}:${quality}`)
+      .digest('hex')
+      .slice(0, 10);
+  } catch {
+    return { src, width: dims.width, height: dims.height };
+  }
   const stem = basename(src, ext).replace(/[^a-zA-Z0-9_-]/g, '-');
-  const outRelPath = `_thumbs/${stem}-${hash}.webp`;
+  const outRelPath = `_thumbs/${stem}-${contentHash}.webp`;
 
   getThumbRegistry().set(outRelPath, {
     inputPath,
