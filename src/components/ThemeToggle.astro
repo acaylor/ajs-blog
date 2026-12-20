@@ -1,7 +1,9 @@
 ---
 // Text button in the tmux status line, labelled with vim's command for switching
-// background (`:set bg=dark`). Label shows the theme a click switches to.
-// Pre-paint script in BaseLayout sets data-theme before this renders.
+// background (`:set bg=dark`). Label shows the theme a click switches to,
+// toggled via CSS against [data-theme] so dark mode never flashes the wrong
+// label before JS runs. Pre-paint script in BaseLayout sets data-theme before
+// this renders.
 //
 // The site follows the system color scheme. A click stores an override in
 // localStorage, but only when it differs from the system; clicking back to the
@@ -9,58 +11,52 @@
 ---
 
 <button id="theme-toggle" type="button" class="toggle" aria-label="Toggle color theme">
-  <span class="set">:set </span>bg=<span class="val">dark</span>
+  <span class="set">:set </span>bg=<span class="val val-dark">dark</span
+  ><span class="val val-light">light</span>
 </button>
 
-<script is:inline>
-  (function () {
-    var media = window.matchMedia('(prefers-color-scheme: dark)');
+<style>
+  .val-light {
+    display: none;
+  }
+  :global([data-theme='dark']) .val-dark {
+    display: none;
+  }
+  :global([data-theme='dark']) .val-light {
+    display: inline;
+  }
+</style>
 
-    function system() {
-      return media.matches ? 'dark' : 'light';
+<script>
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const system = (): 'dark' | 'light' => (media.matches ? 'dark' : 'light');
+
+  function store(theme: 'dark' | 'light' | null): void {
+    try {
+      if (theme) localStorage.setItem('theme', theme);
+      else localStorage.removeItem('theme');
+    } catch {
+      // storage blocked: the override lasts until the page unloads
     }
+  }
 
-    function store(t) {
-      try {
-        if (t) localStorage.setItem('theme', t);
-        else localStorage.removeItem('theme');
-      } catch {
-        // storage blocked: the override lasts until the page unloads
-      }
-    }
+  function apply(theme: string): void {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
 
-    function syncLabel() {
-      var btn = document.getElementById('theme-toggle');
-      if (!btn) return;
-      var cur = document.documentElement.getAttribute('data-theme') || 'light';
-      btn.querySelector('.val').textContent = cur === 'dark' ? 'light' : 'dark';
-    }
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    store(next === system() ? null : next);
+    apply(next);
+  });
 
-    function apply(t) {
-      document.documentElement.setAttribute('data-theme', t);
-      syncLabel();
-    }
+  media.addEventListener('change', () => {
+    store(null);
+    apply(system());
+  });
 
-    document.addEventListener('DOMContentLoaded', function () {
-      syncLabel();
-      var btn = document.getElementById('theme-toggle');
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        var next =
-          document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        store(next === system() ? null : next);
-        apply(next);
-      });
-    });
-
-    media.addEventListener('change', function () {
-      store(null);
-      apply(system());
-    });
-
-    // Keep other open tabs in step with a toggle or a cleared override.
-    window.addEventListener('storage', function (e) {
-      if (e.key === 'theme') apply(e.newValue || system());
-    });
-  })();
+  // Keep other open tabs in step with a toggle or a cleared override.
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'theme') apply(e.newValue || system());
+  });
 </script>

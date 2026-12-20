@@ -1,5 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { flushOptimizedImages } from './src/utils/images.ts';
 
 const site = process.env.SITE_URL ?? process.env.URL ?? 'https://blog.ayjc.net';
 
@@ -39,6 +41,15 @@ const codeBlockWrapper = {
   },
 };
 
+const thumbIntegration = {
+  name: 'ajs-blog-thumbs',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      await flushOptimizedImages(fileURLToPath(dir));
+    },
+  },
+};
+
 export default defineConfig({
   site,
   compressHTML: true,
@@ -48,7 +59,7 @@ export default defineConfig({
   // unnoticed. 'always' makes dev fail the same way production redirects,
   // so bad internal links surface locally.
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap(), thumbIntegration],
   server: {
     host: true,
   },

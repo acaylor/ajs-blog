@@ -1,6 +1,7 @@
 ---
 import { slugify } from '../utils/slug';
 import { postState } from '../utils/post-state';
+import { getOptimizedImage } from '../utils/images';
 
 interface Props {
   title: string;
@@ -36,6 +37,10 @@ const ymd = isoDate.slice(0, 10);
 // categories shown as systemd control groups, e.g. /software-development
 const cgroups = categories.slice(0, 2).map(slugify);
 const state = postState(date, updated, draft);
+// 2x retina for the 9rem x 6rem (144x96px) desktop thumbnail box
+const thumb = image
+  ? await getOptimizedImage(image, { width: 288, height: 192, fit: 'inside' })
+  : null;
 ---
 
 {/* Laid out like `systemctl status`: marker + unit, then labelled fields. */}
@@ -76,7 +81,14 @@ const state = postState(date, updated, draft);
       </>
     )}
   </div>
-  {image && <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
-    <img src={image} alt="" loading="lazy" width="88" height="88" />
+  {thumb && <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
+    <img
+      src={thumb.src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width={thumb.width}
+      height={thumb.height}
+    />
   </a>}
 </div>

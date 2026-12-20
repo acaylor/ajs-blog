@@ -11,6 +11,9 @@ import literata from '@fontsource-variable/literata/files/literata-latin-opsz-no
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   mainClass?: string;
   /** Keep the page out of the index. Set on pages that are not real destinations. */
   noindex?: boolean;
@@ -21,6 +24,9 @@ interface Props {
 const {
   title,
   description = 'A personal blog focused on software, technology, and the cloud',
+  image,
+  imageWidth,
+  imageHeight,
   mainClass,
   noindex = false,
   readingFont = false,
@@ -51,6 +57,21 @@ const { postCount, uptimeDays } = await getBlogStats();
 // The 404 body is served at whatever URL was requested, so a canonical there would
 // point every dead URL at /404/ and invite Google to index the error page itself.
 const canonical = noindex ? null : new URL(path, Astro.site).href;
+// Social cards require raster images (X and OG unfurlers ignore SVGs) and
+// summary_large_image requires at least 300x157 pixels.
+const isSocialRaster = Boolean(image && !image.toLowerCase().endsWith('.svg'));
+const ogImage = !noindex && isSocialRaster && image ? new URL(image, Astro.site).href : null;
+const useLargeCard = Boolean(
+  ogImage &&
+  imageWidth !== undefined &&
+  imageHeight !== undefined &&
+  imageWidth >= 300 &&
+  imageHeight >= 157,
+);
+// Pre-paint script runs inline in <head> so data-theme and html.booting apply
+// before first paint: follow the system unless ThemeToggle stored an override,
+// drop a stale override that now matches the system, play the home boot reveal
+// once per session, and enable transitions after two frames.
 ---
 
 <!doctype html>
@@ -61,6 +82,24 @@ const canonical = noindex ? null : new URL(path, Astro.site).href;
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {!noindex && (
+      <>
+        <meta property="og:site_name" content="AJ's Blog" />
+        <meta property="og:type" content={isPost ? 'article' : 'website'} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        {canonical && <meta property="og:url" content={canonical} />}
+        {ogImage && <meta property="og:image" content={ogImage} />}
+        {ogImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+        {ogImage && imageHeight && (
+          <meta property="og:image:height" content={String(imageHeight)} />
+        )}
+        <meta name="twitter:card" content={useLargeCard ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        {ogImage && <meta name="twitter:image" content={ogImage} />}
+      </>
+    )}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title="AJ's Blog" href="/rss.xml" />
     <link rel="preload" as="font" type="font/woff2" href={dmMono400} crossorigin />
@@ -71,30 +110,23 @@ const canonical = noindex ? null : new URL(path, Astro.site).href;
     <title>{title} | AJ's Blog</title>
     <script is:inline>
       (function () {
-        // Follow the system unless the toggle stored an override. An override is
-        // only ever stored when it differs from the system, so one that now
-        // matches means the system flipped since: drop it. See ThemeToggle.
-        var system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        var stored = null;
+        var d = document.documentElement,
+          s = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+          t;
         try {
-          stored = localStorage.getItem('theme');
-          if (stored === system) localStorage.removeItem('theme');
-        } catch {
-          // storage blocked: follow the system
-        }
-        document.documentElement.setAttribute('data-theme', stored || system);
-        // Home plays its boot sequence once per browser session, not on every visit.
+          t = localStorage.getItem('theme');
+          if (t === s) localStorage.removeItem('theme');
+        } catch {}
+        d.setAttribute('data-theme', t || s);
         try {
           if (location.pathname === '/' && !sessionStorage.getItem('booted')) {
             sessionStorage.setItem('booted', '1');
-            document.documentElement.classList.add('booting');
+            d.classList.add('booting');
           }
-        } catch {
-          // storage blocked: skip the animation
-        }
+        } catch {}
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
-            document.documentElement.classList.add('theme-loaded');
+            d.classList.add('theme-loaded');
           });
         });
       })();
@@ -201,44 +233,5 @@ const canonical = noindex ? null : new URL(path, Astro.site).href;
         </div>
       </div>
     </footer>
-    <!-- reading-progress gauge; no-ops on pages without .progress in the header -->
-    <script is:inline>
-      (function () {
-        var el = document.querySelector('.term-head .progress');
-        if (!el) return;
-        var cells = el.querySelector('.cells');
-        var pct = el.querySelector('.pct');
-        var SLOTS = 10;
-        var ticking = false;
-        function render() {
-          ticking = false;
-          var doc = document.documentElement;
-          var max = doc.scrollHeight - window.innerHeight;
-          var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
-          // phones draw the gauge as a hairline under the header instead
-          el.closest('.term-head').style.setProperty('--read', String(p));
-          if (p >= 0.995) {
-            // reached the bottom: the gauge becomes a completed boot line
-            el.classList.add('done');
-            cells.textContent = '[ OK ]';
-            pct.textContent = 'reached end of post';
-            return;
-          }
-          el.classList.remove('done');
-          var filled = Math.round(p * SLOTS);
-          cells.textContent = '[' + '#'.repeat(filled) + '-'.repeat(SLOTS - filled) + ']';
-          pct.textContent = String(Math.round(p * 100)).padStart(3, ' ') + '%';
-        }
-        function onScroll() {
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(render);
-          }
-        }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        render();
-      })();
-    </script>
   </body>
 </html>
