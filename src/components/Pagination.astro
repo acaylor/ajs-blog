@@ -48,7 +48,7 @@ const hasNext = currentPage < lastPage;
 
   {cells.map((cell) =>
     cell.kind === 'dots' ? (
-      <span class="dots hide-on-mobile" aria-hidden="true"> &hellip; </span>
+      <span class="dots" aria-hidden="true"> &hellip; </span>
     ) : cell.current ? (
       <span class="num current" aria-current="page">
         {cell.n}

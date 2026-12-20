@@ -1,0 +1,53 @@
+---
+// Shared page for the paginated journal routes: /posts, /tags/<tag> and
+// /categories/<category>. Each route keeps its own getStaticPaths and passes
+// in what differs (title, banner command, heading, back link).
+import type { Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Banner from '../components/Banner.astro';
+import Module from '../components/Module.astro';
+import JournalList from '../components/JournalList.astro';
+import Pagination from '../components/Pagination.astro';
+import Prompt from '../components/Prompt.astro';
+import type { JournalSummary } from '../utils/journal';
+
+interface Props {
+  /** Page title; pages after the first get a " - Page N" suffix. */
+  title: string;
+  /** Banner command line. */
+  command: string;
+  heading: string;
+  /** Link back to the parent index, shown under the heading. */
+  back?: { href: string; label: string };
+  page: Page<CollectionEntry<'blog'>>;
+  journal: JournalSummary;
+  /** Pagination path prefix without trailing slash, e.g. `/posts`. */
+  basePath: string;
+}
+
+const { title, command, heading, back, page, journal, basePath } = Astro.props;
+---
+
+<BaseLayout title={page.currentPage > 1 ? `${title} - Page ${page.currentPage}` : title}>
+  <Banner
+    command={command}
+    status={{
+      tag: 'info',
+      text: `${page.total} entries · page ${page.currentPage}/${page.lastPage} · sorted by date desc`,
+    }}
+  />
+
+  <h1 class="title">{heading}</h1>
+  {back && <p class="title-sub">
+    <a href={back.href}>&larr; {back.label}</a>
+  </p>}
+
+  <Module name={`entries ${page.start + 1}–${page.end + 1}`} count={`of ${page.total}`} />
+
+  <JournalList posts={page.data} journal={journal} />
+
+  <Pagination currentPage={page.currentPage} lastPage={page.lastPage} basePath={basePath} />
+
+  <Prompt />
+</BaseLayout>

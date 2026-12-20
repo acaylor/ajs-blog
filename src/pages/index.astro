@@ -5,19 +5,17 @@ import Module from '../components/Module.astro';
 import PostCard from '../components/PostCard.astro';
 import Prompt from '../components/Prompt.astro';
 import { getVisiblePosts, showDrafts } from '../utils/posts';
-import { getReadingTime } from '../utils/reading-time';
+import { countWords, getReadingTime } from '../utils/reading-time';
 import { groupBySlug } from '../utils/taxonomy';
 
-const posts = (await getVisiblePosts()).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+const posts = await getVisiblePosts();
 
 const recent = posts.slice(0, 6);
 const totalPosts = posts.length;
 const draftCount = showDrafts ? posts.filter((p) => p.data.draft).length : 0;
 
 // Every boot line reports a real figure computed from the collection.
-const totalWords = posts.reduce((sum, p) => sum + (p.body ?? '').trim().split(/\s+/).length, 0);
+const totalWords = posts.reduce((sum, p) => sum + countWords(p.body), 0);
 const tags = groupBySlug(posts, 'tags');
 const tagRefs = tags.reduce((sum, t) => sum + t.posts.length, 0);
 const categoryCount = groupBySlug(posts, 'categories').length;
@@ -74,7 +72,7 @@ const step = (n: number) => `${bannerRows * 110 + n * 70}ms`;
       tags={post.data.tags}
       categories={post.data.categories}
       image={post.data.image}
-      readingTime={getReadingTime(post.body || '')}
+      readingTime={getReadingTime(post.body)}
       href={`/posts/${post.id}/`}
       draft={post.data.draft}
       bootDelay={step(3 + i)}

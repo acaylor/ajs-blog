@@ -6,7 +6,6 @@ type Tag = 'ok' | 'info' | 'warn' | 'note' | 'err';
 
 interface LogLine {
   tag?: Tag;
-  label?: string;
   text: string;
 }
 
@@ -24,7 +23,7 @@ interface Props {
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const { command = `cat ${path}`, lines = [], status, showPreamble = true } = Astro.props;
 
-const defaultLabels: Record<Tag, string> = {
+const labels: Record<Tag, string> = {
   ok: '[ OK ]',
   info: '[INFO]',
   warn: '[WARN]',
@@ -35,43 +34,28 @@ const defaultLabels: Record<Tag, string> = {
 // The banner is the first log element on every page, so it owns starting the
 // page's clock. Stamps are taken in render order so they stay monotonic.
 resetClock(Astro.url.pathname);
+const ts = () => nextTs(Astro.url.pathname);
 
-interface Row {
-  ts: string;
-  tag?: Tag;
-  label?: string;
-  html: string;
-}
-
-const rows: Row[] = [];
-if (showPreamble) {
-  rows.push({
-    ts: nextTs(Astro.url.pathname),
-    html: `<b>aj's blog</b> v${buildVersion} (${commitSha}) astro/${astroRelease} &middot; gitlab-ci`,
-  });
-}
-const escape = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-rows.push({ ts: nextTs(Astro.url.pathname), html: `command line: <b>${escape(command)}</b>` });
-for (const line of [...lines, ...(status ? [{ tag: 'ok' as Tag, ...status }] : [])]) {
-  rows.push({
-    ts: nextTs(Astro.url.pathname),
-    tag: line.tag,
-    label: line.tag ? (line.label ?? defaultLabels[line.tag]) : undefined,
-    html: escape(line.text),
-  });
-}
+// The status line comes last and defaults to [ OK ].
+const logLines: LogLine[] = status ? [...lines, { tag: 'ok', ...status }] : lines;
+// --i drives the home boot reveal's per-row delay. Banner stamps keep a space
+// inside the brackets, `[ 0.000002 ]`; module dividers print `[0.000045]`.
+const first = showPreamble ? 1 : 0;
 ---
 
 <div class="banner">
-  {rows.map((row, i) => <div class="row" style={`--i: ${i}`}>
-    <span class="ts" aria-hidden="true">
-      {row.ts}
-    </span>
+  {showPreamble && <div class="row" style="--i: 0">
+    <span class="ts" aria-hidden="true"> {ts()} </span>
     <span>
-      {row.tag && <span class={`tag-${row.tag}`}>{row.label}</span>}
-      {row.tag && ' '}
-      <Fragment set:html={row.html} />
+      <b>aj's blog</b> v{buildVersion} ({commitSha}) astro/{astroRelease} &middot; gitlab-ci
     </span>
+  </div>}
+  <div class="row" style={`--i: ${first}`}>
+    <span class="ts" aria-hidden="true"> {ts()} </span>
+    <span>command line: <b>{command}</b></span>
+  </div>
+  {logLines.map((line, i) => <div class="row" style={`--i: ${first + 1 + i}`}>
+    <span class="ts" aria-hidden="true"> {ts()} </span>
+    <span>{line.tag && <span class={`tag-${line.tag}`}>{labels[line.tag]}</span>} {line.text}</span>
   </div>)}
 </div>

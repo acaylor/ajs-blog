@@ -106,14 +106,12 @@ const canonical = noindex ? null : new URL(path, Astro.site).href;
       <div class="inner">
         <a href="/" class="session" aria-label="aj's blog home">[aj@blog]</a>
         <nav class="windows" aria-label="Primary">
-          {windows.map((w, i) => (
-            <a
-              href={w.href}
-              aria-current={w.current ? 'page' : undefined}
-              aria-label={w.name}
-              set:html={`<span class="idx">${i}:</span>${w.name}${w.current ? '*' : ''}`}
-            />
-          ))}
+          {windows.map((w, i) => <a
+            href={w.href}
+            aria-current={w.current ? 'page' : undefined}
+            aria-label={w.name}
+            ><span class="idx">{i}:</span>{w.name}{w.current && '*'}</a
+          >)}
         </nav>
         <span class="right">
           {isPost && <span class="progress" aria-hidden="true">

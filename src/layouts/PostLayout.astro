@@ -86,30 +86,18 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net
     <div class="post-meta">
       <time datetime={isoDate}>{ymd}</time>
       <span>{readingTime}</span>
-      {author && (
-        <>
-          <span>by {author}</span>
-        </>
-      )}
-      {categories.length > 0 && (
-        <>
-          <span>
-            {categories.map((cat, i) => (
-              <>
-                {i > 0 && ' / '}
-                <a href={`/categories/${slugify(cat)}/`} class="cat">
-                  {cat}
-                </a>
-              </>
-            ))}
-          </span>
-        </>
-      )}
-      {updatedYmd && (
-        <>
-          <span>updated {updatedYmd}</span>
-        </>
-      )}
+      {author && <span>by {author}</span>}
+      {categories.length > 0 && <span>
+        {categories.map((cat, i) => (
+          <>
+            {i > 0 && ' / '}
+            <a href={`/categories/${slugify(cat)}/`} class="cat">
+              {cat}
+            </a>
+          </>
+        ))}
+      </span>}
+      {updatedYmd && <span>updated {updatedYmd}</span>}
     </div>
 
     <h1 class="post-title">{title}</h1>

@@ -34,7 +34,7 @@ const {
 const isoDate = date.toISOString();
 const ymd = isoDate.slice(0, 10);
 // categories shown as systemd control groups, e.g. /software-development
-const cgroups = categories.slice(0, 2).map((c) => ({ slug: slugify(c) }));
+const cgroups = categories.slice(0, 2).map(slugify);
 const state = postState(date, updated, draft);
 ---
 
@@ -59,8 +59,8 @@ const state = postState(date, updated, draft);
       <>
         <span class="k">CGroup:</span>
         <span class="meta">
-          {cgroups.map((c) => (
-            <a href={`/categories/${c.slug}/`} set:text={`/${c.slug}`} />
+          {cgroups.map((slug) => (
+            <a href={`/categories/${slug}/`} set:text={`/${slug}`} />
           ))}
         </span>
       </>
