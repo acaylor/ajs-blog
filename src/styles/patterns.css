@@ -110,6 +110,7 @@ main:focus {
   border: 0;
   color: var(--fg-soft);
   font: inherit;
+  /* the font shorthand resets line-height; restore the 24px hit area */
   line-height: 24px;
   padding: 0;
   cursor: pointer;
@@ -128,9 +129,7 @@ main:focus {
 .term-head .progress.done {
   color: var(--ok);
 }
-/* phones hide .cells; this selector outranks that rule so the [ OK ] still shows */
 .term-head .progress.done .cells {
-  display: inline;
   font-weight: 500;
 }
 .term-head :focus-visible {
@@ -138,26 +137,26 @@ main:focus {
   outline-offset: 1px;
 }
 
-/* ===== Status tags ([ OK ] / [INFO] / [WARN] / [NOTE]) ===== */
+/* ===== Status tags ([ OK ] / [INFO] / [WARN] / [NOTE] / [FAIL]) ===== */
+.tag-ok,
+.tag-info,
+.tag-warn,
+.tag-note,
+.tag-err {
+  font-weight: 500;
+}
 .tag-ok {
   color: var(--ok);
-  font-weight: 500;
 }
 .tag-info {
   color: var(--amber);
-  font-weight: 500;
 }
-.tag-warn {
+.tag-warn,
+.tag-err {
   color: var(--warn);
-  font-weight: 500;
 }
 .tag-note {
   color: var(--note);
-  font-weight: 500;
-}
-.tag-err {
-  color: var(--warn);
-  font-weight: 500;
 }
 
 /* ===== Timestamp prefix ([0.000142]) ===== */
@@ -374,14 +373,6 @@ table.proc td:first-child {
 table.proc tr:last-child td {
   border-bottom: none;
 }
-table.proc a {
-  color: inherit;
-  text-decoration: none;
-}
-table.proc a:hover {
-  color: var(--amber);
-  text-decoration: underline;
-}
 
 /* ===== systemd-unit-style block (post card, project block) ===== */
 .unit {
@@ -390,12 +381,6 @@ table.proc a:hover {
 }
 .unit:last-of-type {
   border-bottom: none;
-}
-.unit .head {
-  display: flex;
-  gap: 0.5rem;
-  align-items: baseline;
-  flex-wrap: wrap;
 }
 .unit .name {
   color: var(--fg);
@@ -409,15 +394,6 @@ table.proc a:hover {
 }
 .unit .name a:hover {
   color: var(--amber);
-}
-.unit .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 2ch;
-  color: var(--fg-faint);
-  font-size: 12px;
-  margin-top: 0.15rem;
-  font-variant-numeric: tabular-nums;
 }
 .unit .desc {
   color: var(--fg-soft);
@@ -442,6 +418,8 @@ table.proc a:hover {
 .unit-body > .k {
   grid-column: 1;
   justify-self: end;
+  color: var(--fg-faint);
+  font-size: 12px;
 }
 .unit-body > :not(.k) {
   grid-column: 2;
@@ -454,16 +432,14 @@ table.proc a:hover {
 .unit-body .dot {
   margin-right: 1ch;
 }
-.unit-body > .k {
-  color: var(--fg-faint);
-  font-size: 12px;
-}
 .unit-body > .desc {
   margin: 0.2rem 0 0.35rem;
 }
 .unit-body > .meta {
   display: block;
-  margin-top: 0;
+  color: var(--fg-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .unit-body > .meta a {
   color: var(--fg-soft);
@@ -521,17 +497,22 @@ table.proc a:hover {
   padding: 0.35rem;
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  filter: grayscale(0.7) contrast(1.05) sepia(0.35);
   transition:
     filter 150ms,
     border-color 150ms;
 }
+/* card thumbnails and figures share the muted, theme-tinted photo treatment */
+.unit .thumb img,
+.figure img {
+  filter: grayscale(0.7) contrast(1.05) sepia(0.35);
+}
+[data-theme='dark'] .unit .thumb img,
+[data-theme='dark'] .figure img {
+  filter: grayscale(1) contrast(1.05) brightness(0.85) sepia(0.5) hue-rotate(-10deg);
+}
 .unit:hover .thumb img {
   filter: none;
   border-color: var(--amber);
-}
-[data-theme='dark'] .unit .thumb img {
-  filter: grayscale(1) contrast(1.05) brightness(0.85) sepia(0.5) hue-rotate(-10deg);
 }
 [data-theme='dark'] .unit:hover .thumb img {
   filter: none;
@@ -779,16 +760,6 @@ table.stat .pct {
     border-color 120ms,
     background 120ms;
 }
-.pager a:hover {
-  border-color: var(--amber);
-  color: var(--amber);
-  background: var(--amber-soft);
-}
-.pager .num.current {
-  border-color: var(--amber);
-  color: var(--amber);
-  background: var(--amber-soft);
-}
 .pager .num.disabled {
   opacity: 0.4;
 }
@@ -808,7 +779,6 @@ table.stat .pct {
 }
 .figure img {
   object-fit: cover;
-  filter: grayscale(0.7) contrast(1.05) sepia(0.35);
   border: 1px solid var(--rule);
   flex-shrink: 0;
 }
@@ -823,9 +793,6 @@ table.stat .pct {
   width: 100%;
   height: auto;
   display: block;
-}
-[data-theme='dark'] .figure img {
-  filter: grayscale(1) contrast(1.05) brightness(0.85) sepia(0.5) hue-rotate(-10deg);
 }
 .figure p.log {
   margin: 0;
@@ -878,15 +845,6 @@ main.post {
 main.post > article {
   min-width: 0;
   overflow: hidden;
-}
-@media (max-width: 1023px) {
-  main.post {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  aside.toc {
-    display: none;
-  }
 }
 
 .post-meta {
@@ -1037,9 +995,7 @@ h1.post-title {
   margin-bottom: 0;
 }
 .prose :not(pre) > code {
-  background: var(--bg-card);
   padding: 0.05em 0.35em;
-  border: 1px solid var(--rule);
   color: var(--amber-strong);
   font-size: 0.8em;
 }
@@ -1048,12 +1004,7 @@ h1.post-title {
 }
 .prose pre {
   margin: 1.25rem 0 1.5rem;
-  font-size: 12.5px;
   line-height: 1.6;
-}
-.prose pre code {
-  font-family: var(--font-mono);
-  font-size: inherit;
 }
 .prose table {
   width: 100%;
@@ -1140,8 +1091,7 @@ aside.toc li {
   grid-template-columns: auto minmax(0, 1fr);
   padding: 0.15rem 0;
 }
-aside.toc li.depth-3,
-aside.toc li.depth-4 {
+aside.toc li.depth-3 {
   padding-left: 1.25rem;
 }
 aside.toc li.depth-4 {
@@ -1151,8 +1101,7 @@ aside.toc li a {
   color: var(--fg-soft);
   text-decoration: none;
 }
-aside.toc li a:hover,
-aside.toc li a.active {
+aside.toc li a:hover {
   color: var(--amber);
   background: none;
 }
@@ -1180,11 +1129,6 @@ aside.toc .tree {
     color 120ms,
     border-color 120ms,
     background 120ms;
-}
-.navnext a:hover {
-  color: var(--amber);
-  border-color: var(--amber);
-  background: var(--amber-soft);
 }
 .navnext .dir {
   color: var(--fg-faint);
@@ -1223,15 +1167,7 @@ aside.toc .tree {
     border-color 120ms,
     background 120ms;
 }
-.share a:hover {
-  color: var(--amber);
-  border-color: var(--amber);
-  background: var(--amber-soft);
-}
 .share .arg {
-  color: var(--amber);
-}
-.share a:hover .arg {
   color: var(--amber);
 }
 
@@ -1326,14 +1262,22 @@ aside.toc .tree {
     border-color 120ms,
     background 120ms;
 }
+.term-foot .links a svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ===== Bordered buttons: shared hover / current state =====
+   Pager cells, prev/next cards, share chips and footer icon links all light
+   up the same way. */
+.pager a:hover,
+.pager .num.current,
+.navnext a:hover,
+.share a:hover,
 .term-foot .links a:hover {
   color: var(--amber);
   border-color: var(--amber);
   background: var(--amber-soft);
-}
-.term-foot .links a svg {
-  width: 16px;
-  height: 16px;
 }
 
 /* ===== Mobile ===== */
@@ -1345,6 +1289,14 @@ aside.toc .tree {
    below. */
 @media (max-width: 1023px) {
   .term-head .status-right {
+    display: none;
+  }
+  /* post layout: the TOC column drops out */
+  main.post {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  aside.toc {
     display: none;
   }
 }
@@ -1454,7 +1406,6 @@ aside.toc .tree {
   }
 
   /* mobile pager cap: prev · current · next · … · last (5 max) */
-  .pager .num.hide-on-mobile,
   .pager a.hide-on-mobile {
     display: none;
   }

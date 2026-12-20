@@ -33,6 +33,11 @@
   --warn: #a1522b;
   --note: #5a4eb8;
 
+  /* Post chart colors (see "Post charts" below) */
+  --chart-accent: #985a00;
+  --chart-muted: #b3ac98;
+  --chart-neutral: #8f8873;
+
   /* Every text token clears WCAG AA (4.5:1) on --bg, --bg-deep and --bg-card
      in both themes. The dmesg look leans on --fg-faint for small log text, so
      it sits just past the threshold rather than below it. */
@@ -53,6 +58,10 @@
   --ok: #6cc080;
   --warn: #ff7a4a;
   --note: #9a8eff;
+
+  --chart-accent: #cc8d00;
+  --chart-muted: #6c6655;
+  --chart-neutral: #8a8370;
 }
 
 /* ===== Reset ===== */
@@ -174,18 +183,6 @@ pre code {
   outline-offset: 2px;
 }
 
-/* ===== sr-only utility (kept) ===== */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
 /* ===== Print ===== */
 @media print {
   /* Force black-on-white regardless of system theme so the output reads. */
@@ -201,6 +198,9 @@ pre code {
     --amber: #6b3f00;
     --amber-soft: transparent;
     --amber-strong: #6b3f00;
+    --chart-accent: #985a00;
+    --chart-muted: #b3ac98;
+    --chart-neutral: #8f8873;
   }
 
   body {
@@ -260,6 +260,11 @@ pre code {
     color: #555555;
     word-break: break-all;
   }
+
+  .chart-bar {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 
 /* ── Post charts ──────────────────────────────────────────────────────────
@@ -267,19 +272,8 @@ pre code {
    its value, so every number is readable text (no tooltip-only values).
    Bars: 14px, square at the baseline, 4px rounded data end.
    Colors validated with the dataviz palette checks against --bg in each theme:
-   accent marks the subject (the MacBook), gray is context. */
-:root {
-  --chart-accent: #985a00;
-  --chart-muted: #b3ac98;
-  --chart-neutral: #8f8873;
-}
-
-[data-theme='dark'] {
-  --chart-accent: #cc8d00;
-  --chart-muted: #6c6655;
-  --chart-neutral: #8a8370;
-}
-
+   accent marks the subject (the MacBook), gray is context. The --chart-*
+   tokens are defined with the rest at the top of this file. */
 .chart-group {
   display: grid;
   gap: 1.25rem 2rem;
@@ -390,18 +384,4 @@ pre code {
   font-size: 0.78rem;
   color: var(--fg-faint);
   font-family: var(--font-mono);
-}
-
-@media print {
-  :root,
-  [data-theme='dark'] {
-    --chart-accent: #985a00;
-    --chart-muted: #b3ac98;
-    --chart-neutral: #8f8873;
-  }
-
-  .chart-bar {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
 }
