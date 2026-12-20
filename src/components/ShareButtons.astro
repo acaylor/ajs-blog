@@ -5,73 +5,57 @@ interface Props {
 }
 
 const { title, url } = Astro.props;
+const pageUrl =
+  url || new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net').toString();
+const encodedUrl = encodeURIComponent(pageUrl);
+const encodedTitle = encodeURIComponent(title);
+
+const xHref = `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
+const linkedinHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+const hnHref = `https://news.ycombinator.com/submitlink?u=${encodedUrl}&t=${encodedTitle}`;
 ---
 
-<nav class="share" data-title={title} data-url={url ?? ''} aria-label="Share">
-  <a
-    href="#"
-    target="_blank"
-    rel="noopener noreferrer"
-    data-share="x"
-    aria-label="Share on X (Twitter)"
-  >
+<nav class="share" aria-label="Share">
+  <a href={xHref} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)">
     <span class="arg">--x</span>
   </a>
-  <a
-    href="#"
-    target="_blank"
-    rel="noopener noreferrer"
-    data-share="linkedin"
-    aria-label="Share on LinkedIn"
-  >
+  <a href={linkedinHref} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">
     <span class="arg">--linkedin</span>
   </a>
-  <a
-    href="#"
-    target="_blank"
-    rel="noopener noreferrer"
-    data-share="hackernews"
-    aria-label="Share on Hacker News"
-  >
+  <a href={hnHref} target="_blank" rel="noopener noreferrer" aria-label="Share on Hacker News">
     <span class="arg">--hackernews</span>
   </a>
-  <a href="#" data-share="copy" aria-label="Copy link to clipboard">
+  <button type="button" data-share-copy={pageUrl} aria-label="Copy link to clipboard">
     <span class="arg">--copy-link</span>
-  </a>
+  </button>
 </nav>
 
+<style>
+  button {
+    font: inherit;
+    color: var(--fg-soft);
+    border: 1px solid var(--rule);
+    padding: 0.15rem 0.55rem;
+    background: var(--bg);
+    cursor: pointer;
+    transition:
+      color 120ms,
+      border-color 120ms,
+      background 120ms;
+  }
+  button:hover {
+    color: var(--amber);
+    border-color: var(--amber);
+    background: var(--amber-soft);
+  }
+</style>
+
 <script>
-  document.querySelectorAll<HTMLElement>('.share').forEach((share) => {
-    const title = share.dataset.title ?? '';
-    const pageUrl = share.dataset.url || window.location.href;
-
-    share
-      .querySelector<HTMLAnchorElement>('[data-share="x"]')
-      ?.setAttribute(
-        'href',
-        `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(pageUrl)}`,
-      );
-
-    share
-      .querySelector<HTMLAnchorElement>('[data-share="linkedin"]')
-      ?.setAttribute(
-        'href',
-        `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`,
-      );
-
-    share
-      .querySelector<HTMLAnchorElement>('[data-share="hackernews"]')
-      ?.setAttribute(
-        'href',
-        `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(pageUrl)}&t=${encodeURIComponent(title)}`,
-      );
-
-    const copyLink = share.querySelector<HTMLAnchorElement>('[data-share="copy"]');
-    copyLink?.addEventListener('click', async (event) => {
-      event.preventDefault();
+  document.querySelectorAll<HTMLButtonElement>('[data-share-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(pageUrl);
-        const arg = copyLink.querySelector<HTMLElement>('.arg');
+        await navigator.clipboard.writeText(btn.dataset.shareCopy || window.location.href);
+        const arg = btn.querySelector<HTMLElement>('.arg');
         if (!arg) return;
         const original = arg.textContent ?? '--copy-link';
         arg.textContent = '--copied';

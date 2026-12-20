@@ -6,6 +6,7 @@ import ShareButtons from '../components/ShareButtons.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import CopyCode from '../components/CopyCode.astro';
 import { slugify } from '../utils/slug';
+import { getImageMeta } from '../utils/images';
 
 interface AdjacentPost {
   title: string;
@@ -77,9 +78,10 @@ const bannerLines = [
 ];
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net').toString();
+const heroMeta = image ? await getImageMeta(image) : null;
 ---
 
-<BaseLayout title={title} description={description} mainClass="post">
+<BaseLayout title={title} description={description} image={image} mainClass="post">
   <article>
     <Banner command={`cat /posts/${postId}.md`} lines={bannerLines} />
 
@@ -109,7 +111,14 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net
     </div>}
 
     {image && <figure class="figure hero">
-      <img src={image} alt="" loading="lazy" />
+      <img
+        src={image}
+        alt=""
+        width={heroMeta?.width}
+        height={heroMeta?.height}
+        decoding="async"
+        fetchpriority="high"
+      />
     </figure>}
 
     <div class="prose">
@@ -143,3 +152,72 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net
   <TableOfContents headings={headings} />
   <CopyCode />
 </BaseLayout>
+
+<script>
+  const el = document.querySelector<HTMLElement>('.term-head .progress');
+  const head = el?.closest<HTMLElement>('.term-head');
+  const cells = el?.querySelector<HTMLElement>('.cells');
+  const pct = el?.querySelector<HTMLElement>('.pct');
+
+  if (el && head && cells && pct) {
+    const SLOTS = 10;
+    let ticking = false;
+    let lastDone = false;
+    let lastFilled = -1;
+    let lastPercent = -1;
+    let lastRead = '';
+
+    const render = (): void => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+      // phones draw the gauge as a hairline under the header instead
+      const read = p.toFixed(4);
+      if (read !== lastRead) {
+        lastRead = read;
+        head.style.setProperty('--read', read);
+      }
+
+      const done = p >= 0.995;
+      if (done) {
+        if (!lastDone) {
+          lastDone = true;
+          lastFilled = -1;
+          lastPercent = -1;
+          el.classList.add('done');
+          cells.textContent = '[ OK ]';
+          pct.textContent = 'reached end of post';
+        }
+        return;
+      }
+
+      if (lastDone) {
+        lastDone = false;
+        el.classList.remove('done');
+      }
+
+      const filled = Math.round(p * SLOTS);
+      if (filled !== lastFilled) {
+        lastFilled = filled;
+        cells.textContent = `[${'#'.repeat(filled)}${'-'.repeat(SLOTS - filled)}]`;
+      }
+
+      const percent = Math.round(p * 100);
+      if (percent !== lastPercent) {
+        lastPercent = percent;
+        pct.textContent = `${String(percent).padStart(3, ' ')}%`;
+      }
+    };
+
+    const onScroll = (): void => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(render);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    render();
+  }
+</script>

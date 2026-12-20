@@ -3,6 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Banner from '../components/Banner.astro';
 import Module from '../components/Module.astro';
 import Prompt from '../components/Prompt.astro';
+import { getOptimizedImage } from '../utils/images';
+
+// 2x retina for the 5rem x 5rem (80x80px) avatar box
+const avatar = await getOptimizedImage('/images/whoami/whoami.png', {
+  width: 160,
+  height: 160,
+  fit: 'cover',
+});
 
 interface Project {
   title: string;
@@ -64,7 +72,13 @@ const hardware: HardwareRow[] = [
 
   <Module name="intro" />
   <div class="figure avatar">
-    <img src="/images/whoami/whoami.png" alt="Profile photo" />
+    <img
+      src={avatar.src}
+      alt="Profile photo"
+      width={avatar.width}
+      height={avatar.height}
+      decoding="async"
+    />
     <p class="log read">
       This site is a personal blog focused on software, technology, and the cloud. The main purpose
       is to share what I'm running at home and what I learned getting it to stay up. I'm currently a
