@@ -12,6 +12,8 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   mainClass?: string;
   /** Keep the page out of the index. Set on pages that are not real destinations. */
   noindex?: boolean;
@@ -23,6 +25,8 @@ const {
   title,
   description = 'A personal blog focused on software, technology, and the cloud',
   image,
+  imageWidth,
+  imageHeight,
   mainClass,
   noindex = false,
   readingFont = false,
@@ -53,7 +57,17 @@ const { postCount, uptimeDays } = await getBlogStats();
 // The 404 body is served at whatever URL was requested, so a canonical there would
 // point every dead URL at /404/ and invite Google to index the error page itself.
 const canonical = noindex ? null : new URL(path, Astro.site).href;
-const ogImage = !noindex && image ? new URL(image, Astro.site).href : null;
+// Social cards require raster images (X and OG unfurlers ignore SVGs) and
+// summary_large_image requires at least 300x157 pixels.
+const isSocialRaster = Boolean(image && !image.toLowerCase().endsWith('.svg'));
+const ogImage = !noindex && isSocialRaster && image ? new URL(image, Astro.site).href : null;
+const useLargeCard = Boolean(
+  ogImage &&
+  imageWidth !== undefined &&
+  imageHeight !== undefined &&
+  imageWidth >= 300 &&
+  imageHeight >= 157,
+);
 // Pre-paint script runs inline in <head> so data-theme and html.booting apply
 // before first paint: follow the system unless ThemeToggle stored an override,
 // drop a stale override that now matches the system, play the home boot reveal
@@ -76,7 +90,11 @@ const ogImage = !noindex && image ? new URL(image, Astro.site).href : null;
         <meta property="og:description" content={description} />
         {canonical && <meta property="og:url" content={canonical} />}
         {ogImage && <meta property="og:image" content={ogImage} />}
-        <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+        {ogImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+        {ogImage && imageHeight && (
+          <meta property="og:image:height" content={String(imageHeight)} />
+        )}
+        <meta name="twitter:card" content={useLargeCard ? 'summary_large_image' : 'summary'} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         {ogImage && <meta name="twitter:image" content={ogImage} />}

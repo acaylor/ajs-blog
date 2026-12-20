@@ -6,6 +6,10 @@ import { basename, extname, join } from 'node:path';
 interface SharpMetadata {
   width?: number;
   height?: number;
+  autoOrient?: {
+    width?: number;
+    height?: number;
+  };
 }
 
 interface SharpInstance {
@@ -97,7 +101,9 @@ export function getImageMeta(src: string): Promise<ImageMeta | null> {
     const sharp = await loadSharp();
     if (!sharp) return null;
     try {
-      const { width, height } = await sharp(filePath, { failOn: 'none' }).metadata();
+      const meta = await sharp(filePath, { failOn: 'none' }).metadata();
+      const width = meta.autoOrient?.width ?? meta.width;
+      const height = meta.autoOrient?.height ?? meta.height;
       return width && height ? { width, height } : null;
     } catch {
       return null;
@@ -152,6 +158,12 @@ export async function getOptimizedImage(
     return { src, width: dims.width, height: dims.height };
   }
 
+  // If Sharp is unavailable, keep the original asset URL rather than emitting
+  // /_thumbs/ links that flushOptimizedImages() cannot generate.
+  if (!(await loadSharp())) {
+    return { src, width: meta?.width, height: meta?.height };
+  }
+
   const quality = options.quality ?? 80;
   let contentHash: string;
   try {
@@ -180,7 +192,11 @@ export async function flushOptimizedImages(outDir: string): Promise<void> {
   const registry = getThumbRegistry();
   if (registry.size === 0) return;
   const sharp = await loadSharp();
-  if (!sharp) return;
+  if (!sharp) {
+    throw new Error(
+      `Sharp is unavailable but ${registry.size} optimized image(s) were queued for emission.`,
+    );
+  }
 
   await mkdir(join(outDir, '_thumbs'), { recursive: true });
   await Promise.all(

@@ -81,7 +81,14 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://blog.ayjc.net
 const heroMeta = image ? await getImageMeta(image) : null;
 ---
 
-<BaseLayout title={title} description={description} image={image} mainClass="post">
+<BaseLayout
+  title={title}
+  description={description}
+  image={image}
+  imageWidth={heroMeta?.width}
+  imageHeight={heroMeta?.height}
+  mainClass="post"
+>
   <article>
     <Banner command={`cat /posts/${postId}.md`} lines={bannerLines} />
 

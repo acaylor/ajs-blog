@@ -1,0 +1,12 @@
+# AWS Amplify Hosting custom response headers for content-hashed static assets.
+# Scoped strictly to build-generated hashed directories so unhashed /images/*
+# paths keep Amplify's default revalidation behavior.
+customHeaders:
+  - pattern: '/_thumbs/*'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=31536000, immutable'
+  - pattern: '/_astro/*'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=31536000, immutable'

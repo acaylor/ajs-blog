@@ -83,16 +83,21 @@ const { postCount, uptimeDays, firstPostYmd } = await getBlogStats();
     let ci = 0;
     let phase: 'typing' | 'exec' | 'deleting' = 'typing';
     let timer: number | undefined;
+    let nextAt = 0;
+    let remaining: number | null = null;
     let inView = false;
     let running = false;
 
     const schedule = (delay: number): void => {
       clearTimeout(timer);
+      nextAt = Date.now() + delay;
       timer = window.setTimeout(tick, delay);
     };
 
     function tick(): void {
       if (!running || !cmd || !out || !line2 || !cursor1) return;
+      nextAt = 0;
+      remaining = null;
       const msg = messages[mi];
       if (phase === 'typing') {
         ci += 1;
@@ -135,9 +140,17 @@ const { postCount, uptimeDays, firstPostYmd } = await getBlogStats();
       const shouldRun = inView && !document.hidden;
       if (shouldRun && !running) {
         running = true;
-        tick();
+        if (remaining !== null && remaining > 0) {
+          const delay = remaining;
+          remaining = null;
+          schedule(delay);
+        } else {
+          tick();
+        }
       } else if (!shouldRun && running) {
         running = false;
+        remaining = nextAt > 0 ? Math.max(0, nextAt - Date.now()) : null;
+        nextAt = 0;
         clearTimeout(timer);
         timer = undefined;
       }
