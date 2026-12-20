@@ -8,6 +8,8 @@ const site = process.env.SITE_URL ?? process.env.URL ?? 'https://blog.ayjc.net';
 // the positioning context so the button stays pinned while the <pre> scrolls
 // horizontally. Every code block in a post goes through Shiki, so this covers
 // all of them (only fences in Astro's excluded languages, e.g. `math`, skip it).
+// Buttons ship `hidden` and CopyCode's script reveals them, so pages without
+// JavaScript don't get visible buttons that do nothing.
 const codeBlockWrapper = {
   name: 'code-block-wrapper',
   root(root) {
@@ -26,6 +28,7 @@ const codeBlockWrapper = {
                   type: 'button',
                   className: ['copy-btn'],
                   ariaLabel: 'Copy code to clipboard',
+                  hidden: true,
                 },
                 children: [{ type: 'text', value: 'copy' }],
               },

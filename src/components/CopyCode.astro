@@ -1,7 +1,8 @@
 ---
 // Styles and click handling for the copy button on code blocks. The markup
 // (<div class="code-block"><pre>…</pre><button class="copy-btn">) is generated
-// at build time by the Shiki transformer in astro.config.mjs. The wrapper
+// at build time by the Shiki transformer in astro.config.mjs, with the button
+// `hidden` until this script has attached the click handler. The wrapper
 // carries the relative positioning context so the button stays pinned to the
 // visible corner while content inside the <pre> scrolls horizontally.
 ---
@@ -21,6 +22,11 @@
     } catch {
       /* clipboard refused — leave the label alone */
     }
+  });
+
+  // The handler is in place: show the buttons (rendered hidden for no-JS readers).
+  document.querySelectorAll<HTMLElement>('.copy-btn[hidden]').forEach((btn) => {
+    btn.hidden = false;
   });
 </script>
 
