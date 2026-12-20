@@ -2,12 +2,10 @@
 import PostLayout from '../../layouts/PostLayout.astro';
 import { render } from 'astro:content';
 import { getVisiblePosts } from '../../utils/posts';
-import { getReadingTime } from '../../utils/reading-time';
+import { countWords, formatReadingTime } from '../../utils/reading-time';
 
 export async function getStaticPaths() {
-  const posts = (await getVisiblePosts()).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-  );
+  const posts = await getVisiblePosts();
 
   return posts.map((post, index) => {
     const newer = posts[index - 1];
@@ -27,9 +25,8 @@ export async function getStaticPaths() {
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 
-const body = post.body ?? '';
-const readingTime = getReadingTime(body);
-const wordCount = body.trim().split(/\s+/).filter(Boolean).length;
+const wordCount = countWords(post.body);
+const readingTime = formatReadingTime(wordCount);
 ---
 
 <PostLayout

@@ -1,11 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Banner from '../../../components/Banner.astro';
-import Module from '../../../components/Module.astro';
-import JournalList from '../../../components/JournalList.astro';
-import Pagination from '../../../components/Pagination.astro';
-import Prompt from '../../../components/Prompt.astro';
+import JournalLayout from '../../../layouts/JournalLayout.astro';
 import { getVisiblePosts } from '../../../utils/posts';
 import { journalSummary } from '../../../utils/journal';
 import { groupBySlug } from '../../../utils/taxonomy';
@@ -24,33 +19,14 @@ export const getStaticPaths = (async ({ paginate }) => {
 
 const { tag } = Astro.params;
 const { page, display, journal } = Astro.props;
-const moduleName = `entries ${page.start + 1}–${page.end + 1}`;
-const pageLabel = `page ${page.currentPage}/${page.lastPage}`;
-const basePath = `/tags/${tag}`;
 ---
 
-<BaseLayout
-  title={page.currentPage > 1 ? `tag: ${display} - Page ${page.currentPage}` : `tag: ${display}`}
->
-  <Banner
-    command={`grep -l "tag:${display}" /posts/*.md`}
-    status={{
-      tag: 'info',
-      label: '[INFO]',
-      text: `${page.total} entries · ${pageLabel} · sorted by date desc`,
-    }}
-  />
-
-  <h1 class="title">tag: {display}</h1>
-  <p class="title-sub">
-    <a href="/tags/">&larr; all tags</a>
-  </p>
-
-  <Module name={moduleName} count={`of ${page.total}`} />
-
-  <JournalList posts={page.data} journal={journal} />
-
-  <Pagination currentPage={page.currentPage} lastPage={page.lastPage} basePath={basePath} />
-
-  <Prompt />
-</BaseLayout>
+<JournalLayout
+  title={`tag: ${display}`}
+  command={`grep -l "tag:${display}" /posts/*.md`}
+  heading={`tag: ${display}`}
+  back={{ href: '/tags/', label: 'all tags' }}
+  page={page}
+  journal={journal}
+  basePath={`/tags/${tag}`}
+/>

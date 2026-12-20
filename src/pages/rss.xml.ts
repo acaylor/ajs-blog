@@ -1,11 +1,11 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
+import { byDateDesc } from '../utils/posts';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-  );
+  // Not getVisiblePosts(): the feed never carries drafts, even under `astro dev`.
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(byDateDesc);
 
   return rss({
     title: "AJ's Blog",

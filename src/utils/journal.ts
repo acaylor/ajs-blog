@@ -12,15 +12,19 @@ export interface JournalSummary {
 }
 
 export function journalSummary(posts: BlogPost[]): JournalSummary {
-  const times = posts.map((p) => p.data.date.valueOf());
+  let first = Infinity;
+  let last = -Infinity;
   const years: Record<string, number> = {};
   for (const p of posts) {
+    const t = p.data.date.valueOf();
+    if (t < first) first = t;
+    if (t > last) last = t;
     const y = String(p.data.date.getUTCFullYear());
     years[y] = (years[y] ?? 0) + 1;
   }
   return {
-    first: new Date(Math.min(...times)).toISOString().slice(0, 10),
-    last: new Date(Math.max(...times)).toISOString().slice(0, 10),
+    first: new Date(first).toISOString().slice(0, 10),
+    last: new Date(last).toISOString().slice(0, 10),
     total: posts.length,
     years,
   };

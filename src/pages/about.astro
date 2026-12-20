@@ -55,7 +55,6 @@ const hardware: HardwareRow[] = [
     command="cat /about"
     status={{
       tag: 'ok',
-      label: '[ OK ]',
       text: 'loading runtime: astro · aws amplify · static',
     }}
   />
@@ -149,15 +148,13 @@ const hardware: HardwareRow[] = [
   {projects.map((project) => {
     const isExternal = project.url.startsWith('http');
     return <div class="unit">
-      <div class="head">
-        <span class="name">
-          <a
-            href={project.url}
-            {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          >
-            {project.title}
-          </a>
-        </span>
+      <div class="name">
+        <a
+          href={project.url}
+          {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {project.title}
+        </a>
       </div>
       <div class="desc">{project.description}</div>
       {project.tags.length > 0 && <div class="tags">

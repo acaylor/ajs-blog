@@ -36,7 +36,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
         title={post.data.title}
         date={post.data.date}
         href={`/posts/${post.id}/`}
-        readingTime={getReadingTime(post.body || '')}
+        readingTime={getReadingTime(post.body)}
         tags={post.data.tags}
         draft={post.data.draft}
       />

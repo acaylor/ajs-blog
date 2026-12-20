@@ -8,15 +8,19 @@ import { getBlogStats } from '../../utils/blog-stats';
 import { buildClock } from '../../utils/build-info';
 
 const posts = await getVisiblePosts();
+const DAY = 86_400_000;
+const now = Date.now();
 
 // Case-duplicate tags collapse into a single row because they now share one slug
 // (Decision 4 in REFACTOR.md). `macOS` and `macos` are one route, so the count shown
 // here is the real number of posts behind the link rather than the dominant spelling's
-// share of them.
+// share of them. A tag is "running" if a post used it in the last 30 days, as of
+// the build; group.posts is newest first, so its first post decides.
 const tags = groupBySlug(posts, 'tags').map((group) => ({
   slug: group.slug,
   display: group.display,
   count: group.posts.length,
+  running: now - group.posts[0].data.date.valueOf() < 30 * DAY,
 }));
 
 const totalTagged = tags.reduce((sum, t) => sum + t.count, 0);
@@ -24,20 +28,12 @@ const maxCount = tags[0]?.count ?? 1;
 
 // `top` header, every figure real. Load average is posts per month averaged
 // over the last 1, 5 and 15 months (top's 1/5/15-minute windows, scaled).
-// "running" tags were used by a post in the last 30 days, as of the build.
 const { uptimeDays } = await getBlogStats();
-const MONTH = 30.44 * 86_400_000;
-const now = Date.now();
+const MONTH = 30.44 * DAY;
 const load = [1, 5, 15].map(
   (m) => posts.filter((p) => now - p.data.date.valueOf() < m * MONTH).length / m,
 );
-const runningSlugs = new Set(
-  groupBySlug(
-    posts.filter((p) => now - p.data.date.valueOf() < 30 * 86_400_000),
-    'tags',
-  ).map((g) => g.slug),
-);
-const running = tags.filter((t) => runningSlugs.has(t.slug)).length;
+const running = tags.filter((t) => t.running).length;
 const clock = buildClock.split(' ')[0];
 // "users" are distinct post authors (posts without one are the site owner's).
 const users = new Set(posts.map((p) => p.data.author ?? 'aj')).size;
@@ -48,7 +44,6 @@ const users = new Set(posts.map((p) => p.data.author ?? 'aj')).size;
     command="sort -k2 -rn /var/blog/tags.tsv"
     status={{
       tag: 'info',
-      label: '[INFO]',
       text: `${tags.length} tags · ${totalTagged} tag-uses · sorted by count desc`,
     }}
   />
