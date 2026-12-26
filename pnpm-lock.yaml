@@ -195,8 +195,8 @@ importers:
         specifier: ^3.7.8
         version: 3.7.8
       '@fontsource-variable/literata':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/dm-mono':
         specifier: ^5.3.1
         version: 5.3.1
@@ -604,8 +604,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource-variable/literata@5.3.1':
-    resolution: {integrity: sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==}
+  '@fontsource-variable/literata@6.0.0':
+    resolution: {integrity: sha512-GZLyM7sfIe+nwH+hKUim6o6TrlaDVdOoXqdJLbMOYLi6aLzV6SvFVOkQMytdIui5lWvKa4OLf80+NEwdkGkdZw==}
 
   '@fontsource/dm-mono@5.3.1':
     resolution: {integrity: sha512-yoXra+9ITIeHYnFfAxL99LyS3kbDsELwTDeO4V4S9NejRdZotGggEz40tr/a6zg0CO/pvLqw1FoySRgicng6Wg==}
@@ -2803,7 +2803,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource-variable/literata@5.3.1': {}
+  '@fontsource-variable/literata@6.0.0': {}
 
   '@fontsource/dm-mono@5.3.1': {}
 
