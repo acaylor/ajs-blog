@@ -198,8 +198,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/dm-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(yaml@2.9.1)
@@ -607,8 +607,8 @@ packages:
   '@fontsource-variable/literata@5.3.1':
     resolution: {integrity: sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==}
 
-  '@fontsource/dm-mono@5.3.1':
-    resolution: {integrity: sha512-yoXra+9ITIeHYnFfAxL99LyS3kbDsELwTDeO4V4S9NejRdZotGggEz40tr/a6zg0CO/pvLqw1FoySRgicng6Wg==}
+  '@fontsource/dm-mono@6.0.0':
+    resolution: {integrity: sha512-knmW0cowFabJA93RJrzMz5rxobl29d4GfeU96w6DgW8zLBSgFMhj+qe/+BXs7lhRq2GrVwQXBwp7LncI6LGOkg==}
 
   '@html-validate/stylish@6.2.0':
     resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
@@ -2805,7 +2805,7 @@ snapshots:
 
   '@fontsource-variable/literata@5.3.1': {}
 
-  '@fontsource/dm-mono@5.3.1': {}
+  '@fontsource/dm-mono@6.0.0': {}
 
   '@html-validate/stylish@6.2.0': {}
 
