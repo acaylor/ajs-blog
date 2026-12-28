@@ -41,8 +41,9 @@ build_and_verify:
     # link to a known amplify-redirects.json source instead of its target)
     - pnpm run check:links
     # internal link integrity (lychee is a Rust binary; fetch the musl build
-    # in this job to avoid installing the dependencies a second time)
-    - wget -qO- https://github.com/lycheeverse/lychee/releases/latest/download/lychee-x86_64-unknown-linux-musl.tar.gz | tar xz --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
+    # in this job to avoid installing the dependencies a second time. Pinned
+    # to v0.24.2 because v0.25.0 dropped Linux musl release assets.)
+    - wget -qO- https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz | tar xz --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
     - ./lychee --offline --root-dir "$CI_PROJECT_DIR/dist" --config lychee.toml 'dist/**/*.html'
   artifacts:
     paths:
